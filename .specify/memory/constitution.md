@@ -1,50 +1,90 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+同步影响报告
+- 版本变化：1.0.0 → 1.1.0
+- 修改的原则：
+  - “以库为先” → “前后端分离与契约优先”
+  - “命令行接口” → “HTTP API 优先，CLI 辅助运维”
+  - 测试相关原则扩展以覆盖 Vue 前端与 Go 后端
+- 新增的章节：API 版本化与弃用策略（纳入治理与原则说明）
+- 移除的章节：无（对原有内容进行语义扩展与重命名）
+- 需要更新的模板：
+  ⚠ .specify/templates/plan-template.md（未找到）
+  ⚠ .specify/templates/spec-template.md（未找到）
+  ⚠ .specify/templates/tasks-template.md（未找到）
+  ⚠ .specify/templates/commands/*.md（未找到）
+- 后续待办：
+  - TODO(RATIFICATION_DATE)：原始采纳日期未知；请提供历史日期
+-->
 
-## Core Principles
+# Proxyer 宪章（Constitution）
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+## 核心原则（Core Principles）
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### I. 前后端分离与契约优先（Separation & Contract-First）
+- 架构遵循前端（Vue）与后端（Go）清晰边界，禁止跨层直接耦合。
+- 以契约优先（Contract-First）设计 API：在实现前以规范（如 OpenAPI/Swagger）定义接口、类型与错误模型。
+- 客户端与服务端均以契约为唯一真源（single source of truth），通过自动化校验防止偏离。
+- 后端仅通过公开的 HTTP 接口对外提供服务；前端不依赖非公开接口或内部实现细节。
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+理由：契约优先与分层边界降低耦合，提升可替换性与协作效率。
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. HTTP API 优先，CLI 辅助运维（HTTP-First, CLI for Ops）
+- 外部交互以 HTTP/JSON API 为主；错误以结构化错误体返回并携带可诊断信息。
+- CLI 工具用于本地开发与运维（如数据导入、健康检查、迁移脚本），遵循文本 I/O 规范（stdin/args → stdout/stderr）。
+- API 返回值与 CLI 输出均需提供机器可读格式（JSON）与必要的人类可读说明。
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+理由：HTTP 统一外部集成面；CLI 提升运维与自动化能力而不影响对外契约。
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### III. 测试优先（不可协商）（Test-First, NON-NEGOTIABLE）
+- 新增或变更行为先写测试后实现（TDD 红-绿-重构）。
+- 测试范围覆盖：
+  - 后端 Go：单元测试（表驱动）、契约测试、仓储/接口适配测试。
+  - 前端 Vue：组件单元测试、视图/状态逻辑测试、端到端（E2E）测试（如使用 Cypress/Playwright）。
+- 用户/产品验收以测试用例为准；仅实现满足失败测试所需的最小改动。
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+理由：测试优先将需求转化为可执行规范，确保回归安全与迭代质量。
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### IV. 集成与契约测试（Integration & Contract Testing）
+- 针对以下场景提供集成与契约测试：
+  - 新增或变更 API 契约（含鉴权、分页、错误码、限流信号）。
+  - 前端与后端的交互流程（含重试、超时、错误提示、空态）。
+  - 共享模式/DTO/事件的跨层一致性。
+- 测试必须（MUST）在 CI 中执行且具确定性；可使用 Mock/Stub 与固定数据集构建密闭环境。
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+理由：契约与交互流程是系统稳定性的关键验证点。
 
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+### V. 可观测性、版本化与简洁（Observability, Versioning, Simplicity）
+- 后端采用结构化日志（含 traceId/requestId）；前端关键用户行为与错误具可观测性（如统一上报接口）。
+- 语义化版本：MAJOR.MINOR.PATCH；API 破坏性变更需提升 MAJOR 并提供弃用与迁移路径。
+- 保持简洁（YAGNI），及时移除死代码与未使用依赖；限制前端打包体积并设置性能预算。
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+理由：可观测性支撑定位与治理；版本化与简洁确保安全迭代与良好体验。
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+## 附加约束与标准（Additional Constraints & Standards）
+
+- 安全：输入验证、鉴权与授权分离；默认拒绝策略；防范 CSRF、XSS、SQL/NoSQL 注入与反序列化风险；启用 CORS 白名单策略。
+- 性能：
+  - 后端设定 P99 延迟与吞吐目标；关键路径基准测试。
+  - 前端设定性能预算（如 LCP/TTI/交互延迟、首屏体积）。
+- 配置：显式配置与合理默认；文档化所有环境变量与前端构建/运行时变量；敏感配置严禁入仓。
+- 合规：第三方依赖与许可证合规；数据隐私与日志脱敏要求明确。
+
+## 开发工作流（Development Workflow）
+
+- 代码评审：所有变更需评审；评审者检查契约一致性、测试覆盖与安全清单。
+- CI 闸门：
+  - 后端：go vet/golangci-lint、单元与集成/契约测试通过、基准监测。
+  - 前端：ESLint/格式化、单元与 E2E 测试通过、构建体积与性能预算校验。
+- 发布：后端与前端分别打标签；API 变更需在变更日志中标注影响范围；提供迁移指南。
+- 文档：维护 API 规范（如 OpenAPI）、CLI 帮助、前端用户/运维文档；变更同步更新。
+
+## 治理（Governance）
+
+- 权威性：本宪章优先于临时做法；任何冲突按原则与契约裁决。
+- 修订流程：通过 PR 提案修订；需维护者批准与对外变更说明；破坏性变更必须（MUST）附迁移方案与弃用时间线。
+- 版本策略：
+  - 宪章版本遵循语义化（治理不兼容为 MAJOR；新增/扩展指导为 MINOR；澄清为 PATCH）。
+  - API 版本化与弃用策略：公开弃用公告、并行支持旧版本的过渡期、在约定日期后移除。
+- 合规审查：所有 PR 必须（MUST）包含遵循原则、测试与安全检查清单；发布前进行契约一致性与性能预算复核。
+
+**版本**：1.1.0 | **采纳（Ratified）**：TODO(RATIFICATION_DATE)：原始采纳日期未知 | **最近修订**：2025-10-17
