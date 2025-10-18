@@ -1,0 +1,86 @@
+openapi: 3.0.3
+info:
+  title: Proxyer Contracts
+  version: 0.1.0
+  description: HTTP/JSON API for proxy endpoint list and request forwarding.
+servers:
+  - url: /api
+paths:
+  /endpoints:
+    get:
+      summary: List available proxy endpoints
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProxyEndpoint'
+        '503':
+          description: Service Unavailable
+  /select:
+    post:
+      summary: Select current endpoint by session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                endpointId:
+                  type: string
+      responses:
+        '200':
+          description: Selected
+        '400':
+          description: Bad Request
+  /forward:
+    post:
+      summary: Forward HTTP request via selected endpoint
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForwardRequest'
+      responses:
+        '200':
+          description: Forwarded
+        '400':
+          description: Bad Request
+        '504':
+          description: Timeout
+components:
+  schemas:
+    ProxyEndpoint:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+        port:
+          type: integer
+        status:
+          type: string
+          enum: [available, unavailable, unknown]
+        updatedAt:
+          type: string
+          format: date-time
+    ForwardRequest:
+      type: object
+      properties:
+        method:
+          type: string
+        path:
+          type: string
+        headers:
+          type: object
+        body:
+          type: string
+      required: [method, path]

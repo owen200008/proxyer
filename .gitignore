@@ -1,0 +1,31 @@
+# Universal
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
+
+# Logs and env
+*.log
+*.log*
+.env*
+
+# Node/Vue (frontend)
+node_modules/
+dist/
+build/
+coverage/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Go (backend)
+*.exe
+*.test
+*.out
+vendor/
+
+# OS/Editor
+*.bak
+*.orig
